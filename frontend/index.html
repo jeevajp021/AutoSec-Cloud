@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoSec Cloud - Intent Gateway</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-glow"></div>
+    
+    <div class="glass-container">
+        <header>
+            <div class="logo-wrapper">
+                <div class="logo-icon"></div>
+                <h1>AutoSec Cloud</h1>
+            </div>
+            <p>Intent-Driven DevSecOps Engine</p>
+        </header>
+
+        <main>
+            <form id="intentForm">
+                <!-- Custom File Drop Zone -->
+                <div class="form-group">
+                    <label>Source Code (.zip)</label>
+                    <div class="file-drop-zone" id="dropZone">
+                        <input type="file" id="codeZip" accept=".zip" required />
+                        <div class="drop-content">
+                            <svg class="upload-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                            </svg>
+                            <span id="fileName">Click to browse or drag and drop</span>
+                            <span class="file-hint">Maximum upload size: 50MB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-row">
+                    <!-- Custom Budget Dropdown -->
+                    <div class="form-group">
+                        <label>Budget Ceiling</label>
+                        <div class="custom-dropdown" tabindex="0" id="budgetDropdown">
+                            <span class="selected-value">Medium ($20/mo cap)</span>
+                            <svg class="dropdown-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"></path></svg>
+                            <div class="dropdown-menu">
+                                <div class="dropdown-option" data-value="low">Low ($5/mo cap)</div>
+                                <div class="dropdown-option selected" data-value="medium">Medium ($20/mo cap)</div>
+                                <div class="dropdown-option" data-value="high">High ($50/mo cap)</div>
+                            </div>
+                        </div>
+                        <input type="hidden" id="budgetTier" value="medium">
+                    </div>
+
+                    <!-- Custom Security Dropdown -->
+                    <div class="form-group">
+                        <label>Security Tier</label>
+                        <div class="custom-dropdown" tabindex="0" id="securityDropdown">
+                            <span class="selected-value">Standard Scan</span>
+                            <svg class="dropdown-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"></path></svg>
+                            <div class="dropdown-menu">
+                                <div class="dropdown-option selected" data-value="standard">Standard Scan</div>
+                                <div class="dropdown-option" data-value="high">High Security (Trivy + Semgrep)</div>
+                            </div>
+                        </div>
+                        <input type="hidden" id="securityTier" value="standard">
+                    </div>
+                </div>
+
+                <!-- Custom Toggle Switch -->
+                <div class="form-group dpdp-card">
+                    <div class="dpdp-info">
+                        <label>DPDP Compliant Deployment</label>
+                        <span>Forces ap-south-1 region & KMS AES-256 Encryption at rest</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="dpdpToggle">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+
+                <button type="submit" id="deployBtn">
+                    <span class="btn-text">Initialize Pipeline</span>
+                    <div class="loader hidden" id="btnLoader"></div>
+                </button>
+            </form>
+
+            <!-- Terminal Style Output Window -->
+            <div id="resultContainer" class="terminal-window hidden">
+                <div class="terminal-header">
+                    <div class="term-btn close"></div>
+                    <div class="term-btn minimize"></div>
+                    <div class="term-btn expand"></div>
+                    <span class="term-title">autosec@pipeline:~</span>
+                </div>
+                <div class="terminal-body">
+                    <pre id="outputLog"></pre>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
