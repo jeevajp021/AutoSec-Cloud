@@ -53,7 +53,7 @@ fileInput.addEventListener("dragenter", () => dropZone.classList.add("dragover")
 fileInput.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
 fileInput.addEventListener("drop", () => dropZone.classList.remove("dragover"));
 
-// --- Main Form Submission (Demo Mode) ---
+// --- Main Form Submission (Real API Call) ---
 document.getElementById("intentForm").addEventListener("submit", async function(event) {
     event.preventDefault(); 
     
@@ -64,44 +64,47 @@ document.getElementById("intentForm").addEventListener("submit", async function(
     const outputLog = document.getElementById("outputLog");
 
     // UI Loading State
-    btnText.innerText = "Scanning & Deploying...";
+    btnText.innerText = "Uploading to Backend...";
     deployBtn.disabled = true;
     loader.classList.remove("hidden");
     
     resultContainer.classList.remove("hidden");
     outputLog.innerHTML = "<span class='text-info'>$</span> Initializing secure pipeline...\n";
-    outputLog.innerHTML += "<span class='text-info'>$</span> Uploading payload...\n";
+    outputLog.innerHTML += "<span class='text-info'>$</span> Uploading payload via fetch()...\n";
 
-    // MOCK API CALL FOR DEMO PURPOSES
-    setTimeout(() => {
-        const securityTier = document.getElementById("securityTier").value;
-        const dpdpEnabled = document.getElementById("dpdpToggle").checked;
-        let mockResult;
+    try {
+        const formData = new FormData();
+        formData.append("file", document.getElementById("codeZip").files[0]);
+        formData.append("budget_tier", document.getElementById("budgetTier").value);
+        formData.append("security_tier", document.getElementById("securityTier").value);
+        formData.append("dpdp_enabled", document.getElementById("dpdpToggle").checked);
 
-        if (securityTier === "high") {
-            mockResult = {
-                passed: false,
-                findings: [
-                    { "tool": "Trivy", "severity": "CRITICAL", "target": "package.json", "title": "CVE-2023-4567 - Prototype Pollution" },
-                    { "tool": "Semgrep", "severity": "HIGH", "target": "main.py", "title": "Hardcoded AWS Access Key" }
-                ]
-            };
-        } 
-        else {
-            let outputMsg = dpdpEnabled 
-                ? "https://autosec-demo.ap-south-1.awsapprunner.com\n<span class='text-info'>[Tags applied: compliance=dpdp-ready]</span>" 
-                : "https://autosec-demo.us-east-1.awsapprunner.com";
-            
-            mockResult = { passed: true, url: outputMsg };
+        const res = await fetch("http://localhost:8000/api/deploy", { 
+            method: "POST", 
+            body: formData 
+        });
+
+        if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+
+        const result = await res.json();
+        
+        if (result.status === "success") {
+            outputLog.innerHTML += `\n<span class='text-success'>[SUCCESS] Upload & Secure Extraction Complete</span>\n`;
+            outputLog.innerHTML += `Job ID: ${result.job_id}\n`;
+            outputLog.innerHTML += `Intent Parsed: Budget=${result.intent.budget_tier}, Security=${result.intent.security_tier}, DPDP=${result.intent.dpdp_enabled}\n`;
+            outputLog.innerHTML += `\n<span class='text-info'>$</span> Ready for Phase 2 (Trivy/Semgrep Gate)...\n`;
+        } else {
+             outputLog.innerHTML += `\n<span class='text-danger'>[ERROR] Pipeline halted.</span>\n`;
         }
 
-        renderResult(mockResult); 
-
+    } catch (error) {
+        outputLog.innerHTML += `\n<span class='text-danger'>[ERROR] Backend Connection Failed:</span> ${error.message}\n`;
+        outputLog.innerHTML += "<span class='text-danger'>Ensure your FastAPI server (main.py) is running on port 8000.</span>\n";
+    } finally {
         btnText.innerText = "Initialize Pipeline";
         deployBtn.disabled = false;
         loader.classList.add("hidden");
-
-    }, 2500); 
+    }
 });
 
 // --- Output Rendering logic ---
