@@ -1,0 +1,69 @@
+# ==========================================
+# AutoSec Cloud - Comprehensive .gitignore
+# ==========================================
+
+# 1. Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+venv/
+.venv/
+
+# 2. Node.js (For future sample apps & frontend tooling)
+node_modules/
+npm-debug.log
+yarn-error.log
+yarn-debug.log
+
+# 3. Environment Variables & Secrets
+# NEVER commit these!
+.env
+.env.local
+.env.*.local
+*.pem
+aws_credentials.json
+
+# 4. AutoSec Project Specifics (Testing & Logs)
+# Ignore uploaded test zips and generated scanner reports
+*.zip
+trivy_report.json
+semgrep_report.json
+test_uploads/
+tmp/
+autosec_temp/
+
+# 5. OS & IDE Specific Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 6. Docker
+.docker/
+docker-compose.override.yml
