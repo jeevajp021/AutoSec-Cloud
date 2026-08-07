@@ -1,0 +1,11 @@
+# Web Framework & Server
+fastapi>=0.100.0
+uvicorn>=0.23.0
+python-multipart>=0.0.6
+
+# Cloud Orchestration (Phase 3 & 4)
+boto3>=1.34.0
+
+# Security Scanners (Phase 2)
+# Note: Trivy is a standalone binary and must be installed via curl/apt, not pip.
+semgrep>=1.60.0
